@@ -1,0 +1,1020 @@
+cat > /mnt/user-data/outputs/report-generator.html << 'ENDOFFILE'
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>ReportFlow AI — Client Report Generator for Agencies</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --y:#F5C800;--yd:#D4AA00;--yl:#FFF9D6;--yg:#FFFBEA;
+  --blk:#0A0A0A;--blk2:#141414;
+  --white:#fff;--off:#F8F7F3;--off2:#F2F1EC;
+  --border:#E5E2D8;--border2:#D8D5CA;
+  --gray:#6B6866;--gray2:#9E9B96;--gray3:#C5C2BC;
+  --green:#16A34A;--greenl:#DCFCE7;
+  --blue:#2563EB;
+  --red:#DC2626;--redl:#FEE2E2;
+  --sh:0 1px 3px rgba(0,0,0,.06),0 4px 16px rgba(0,0,0,.06);
+  --sh2:0 4px 24px rgba(0,0,0,.10),0 12px 48px rgba(0,0,0,.08);
+  --sh3:0 20px 80px rgba(0,0,0,.15);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{font-size:16px;scroll-behavior:smooth;-webkit-font-smoothing:antialiased}
+body{background:var(--white);color:var(--blk);font-family:'Plus Jakarta Sans',sans-serif;overflow-x:hidden}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;height:64px;padding:0 2.5rem;display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,.92);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);transition:box-shadow .3s}
+nav.scrolled{box-shadow:0 1px 12px rgba(0,0,0,.08)}
+.nav-logo{font-family:'Syne',sans-serif;font-weight:800;font-size:1.2rem;color:var(--blk);display:flex;align-items:center;gap:.45rem;text-decoration:none}
+.ndot{width:10px;height:10px;border-radius:50%;background:var(--y);animation:pdot 2s ease-in-out infinite}
+@keyframes pdot{0%,100%{opacity:1}50%{opacity:.4}}
+.nav-links{display:flex;align-items:center;gap:1.75rem;list-style:none}
+.nav-links a{font-size:.875rem;font-weight:500;color:var(--gray);text-decoration:none;transition:color .2s}
+.nav-links a:hover{color:var(--blk)}
+.nav-cta{background:var(--blk);color:var(--white);padding:.5rem 1.25rem;border-radius:100px;font-size:.84rem;font-weight:700;font-family:'Syne',sans-serif;border:none;cursor:pointer;transition:all .2s}
+.nav-cta:hover{transform:translateY(-1px);box-shadow:0 4px 16px rgba(0,0,0,.2)}
+.nav-by{font-size:.72rem;font-weight:600;color:var(--gray2);background:var(--off2);border:1px solid var(--border);padding:.28rem .7rem;border-radius:100px;font-family:'Syne',sans-serif}
+@media(max-width:800px){.nav-links,.nav-by{display:none}}
+
+/* HERO */
+#hero{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:7rem 2rem 5rem;background:var(--white);position:relative;overflow:hidden}
+.hero-bg{position:absolute;inset:0;background-image:linear-gradient(rgba(0,0,0,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,.025) 1px,transparent 1px);background-size:52px 52px;mask-image:radial-gradient(ellipse 80% 60% at 50% 0%,black,transparent);pointer-events:none}
+.hero-glow{position:absolute;top:5%;left:50%;transform:translateX(-50%);width:600px;height:280px;background:radial-gradient(ellipse,rgba(245,200,0,.14),transparent 65%);pointer-events:none}
+.orb{position:absolute;border-radius:50%;pointer-events:none}
+.orb1{width:160px;height:160px;top:18%;right:8%;background:radial-gradient(circle,rgba(245,200,0,.1),transparent 70%);animation:orb 9s ease-in-out infinite}
+.orb2{width:100px;height:100px;bottom:22%;left:7%;background:radial-gradient(circle,rgba(245,200,0,.07),transparent 70%);animation:orb 12s ease-in-out infinite reverse}
+@keyframes orb{0%,100%{transform:translateY(0)}50%{transform:translateY(-20px)}}
+.hero-inner{position:relative;z-index:1;text-align:center;max-width:860px;margin:0 auto}
+.hero-pill{display:inline-flex;align-items:center;gap:.5rem;background:var(--yl);border:1px solid rgba(245,200,0,.55);border-radius:100px;padding:.44rem 1.1rem .44rem .65rem;font-size:.8rem;font-weight:600;color:#7A5F00;margin-bottom:2rem;font-family:'Syne',sans-serif;animation:fup .5s both}
+.pill-dot{width:6px;height:6px;border-radius:50%;background:var(--y);animation:pdot 2s infinite}
+@keyframes fup{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.hero-h1{font-family:'Syne',sans-serif;font-size:clamp(2.4rem,5.5vw,4.4rem);font-weight:800;line-height:1.05;letter-spacing:-.04em;color:var(--blk);margin-bottom:1.4rem;animation:fup .5s .08s both}
+.cycle{display:inline-block;color:var(--y);position:relative;transition:opacity .25s,transform .25s}
+.cycle::after{content:'';position:absolute;bottom:3px;left:0;width:100%;height:3px;background:var(--y);border-radius:2px;opacity:.6}
+.hero-sub{font-size:1.05rem;color:var(--gray);line-height:1.75;max-width:560px;margin:0 auto 2.4rem;animation:fup .5s .16s both}
+.hero-btns{display:flex;gap:.75rem;justify-content:center;flex-wrap:wrap;animation:fup .5s .24s both}
+.btn-blk-lg{background:var(--blk);color:var(--white);padding:.88rem 2rem;border-radius:100px;font-family:'Syne',sans-serif;font-weight:700;font-size:.97rem;display:inline-flex;align-items:center;gap:.5rem;border:none;cursor:pointer;transition:all .25s}
+.btn-blk-lg:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(0,0,0,.2)}
+.btn-ghost-lg{background:transparent;color:var(--blk);padding:.88rem 2rem;border-radius:100px;font-family:'Syne',sans-serif;font-weight:600;font-size:.97rem;display:inline-flex;align-items:center;gap:.5rem;border:1.5px solid var(--border2);cursor:pointer;transition:all .2s;text-decoration:none}
+.btn-ghost-lg:hover{border-color:var(--blk);background:var(--off)}
+.hero-note{margin-top:1.2rem;font-size:.78rem;color:var(--gray3);animation:fup .5s .32s both}
+.hero-chips{display:flex;justify-content:center;gap:.65rem;flex-wrap:wrap;margin-top:2.4rem;animation:fup .5s .4s both}
+.hchip{display:flex;align-items:center;gap:.45rem;background:var(--white);border:1px solid var(--border);border-radius:12px;padding:.5rem .9rem;font-size:.8rem;font-weight:600;color:var(--blk);box-shadow:var(--sh)}
+.hchip-icon{width:24px;height:24px;border-radius:7px;background:var(--yl);display:flex;align-items:center;justify-content:center;font-size:.8rem}
+
+/* MARQUEE */
+.mq{background:var(--off);border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:1rem 0;overflow:hidden}
+.mq-track{display:flex;gap:3rem;width:max-content;animation:mqscroll 28s linear infinite}
+.mq:hover .mq-track{animation-play-state:paused}
+@keyframes mqscroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.mq-item{display:flex;align-items:center;gap:.5rem;font-size:.79rem;font-weight:600;color:var(--gray2);white-space:nowrap;font-family:'Syne',sans-serif}
+.mq-sep{width:4px;height:4px;border-radius:50%;background:var(--border2);flex-shrink:0}
+
+/* STATS */
+.stats{padding:4.5rem 2rem;background:var(--white)}
+.stats-grid{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border);border:1px solid var(--border);border-radius:24px;overflow:hidden}
+.stat-box{background:var(--white);padding:2.25rem 2rem;text-align:center;transition:background .2s;opacity:0;transform:translateY(18px);transition:opacity .55s,transform .55s,background .2s}
+.stat-box.vis{opacity:1;transform:none}
+.stat-box:hover{background:var(--off)}
+.stat-n{font-family:'Syne',sans-serif;font-size:2.6rem;font-weight:800;color:var(--blk);line-height:1;letter-spacing:-.04em}
+.stat-n em{color:var(--y);font-style:normal}
+.stat-l{font-size:.82rem;color:var(--gray);margin-top:.5rem;line-height:1.4}
+@media(max-width:700px){.stats-grid{grid-template-columns:1fr 1fr}}
+
+/* FEATURES */
+.features{padding:5.5rem 2rem;background:var(--off);border-top:1px solid var(--border)}
+.feat-wrap{max-width:1100px;margin:0 auto}
+.sec-label{display:inline-flex;align-items:center;font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gray2);background:var(--white);border:1px solid var(--border);padding:.3rem .88rem;border-radius:100px;font-family:'Syne',sans-serif;margin-bottom:.9rem}
+.sec-h2{font-family:'Syne',sans-serif;font-size:clamp(1.7rem,3.5vw,2.8rem);font-weight:800;letter-spacing:-.035em;color:var(--blk);line-height:1.1;margin-bottom:.9rem}
+.sec-sub{font-size:.96rem;color:var(--gray);line-height:1.7;max-width:500px;margin-bottom:2.5rem}
+.feat-tabs{display:flex;gap:.35rem;flex-wrap:wrap;background:var(--white);border:1px solid var(--border);border-radius:14px;padding:.35rem;margin-bottom:1.75rem}
+.ftab{padding:.6rem 1.15rem;border-radius:10px;border:none;background:transparent;font-family:'Syne',sans-serif;font-size:.83rem;font-weight:600;color:var(--gray);cursor:pointer;transition:all .2s;white-space:nowrap}
+.ftab:hover{background:var(--off2)}
+.ftab.on{background:var(--blk);color:var(--white)}
+.fpanel{display:none;grid-template-columns:1fr 1fr;gap:2rem;align-items:center;animation:fup .3s both}
+.fpanel.on{display:grid}
+.fp-tag{display:inline-flex;font-size:.72rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--y);background:var(--yl);border:1px solid rgba(245,200,0,.4);padding:.28rem .7rem;border-radius:100px;margin-bottom:.85rem;font-family:'Syne',sans-serif}
+.fp-h3{font-family:'Syne',sans-serif;font-size:1.6rem;font-weight:800;color:var(--blk);line-height:1.15;letter-spacing:-.025em;margin-bottom:.8rem}
+.fp-desc{font-size:.93rem;color:var(--gray);line-height:1.75;margin-bottom:1.3rem}
+.fp-pts{display:flex;flex-direction:column;gap:.6rem}
+.fp-pt{display:flex;align-items:flex-start;gap:.55rem;font-size:.88rem;color:var(--blk);line-height:1.5}
+.fp-ck{width:20px;height:20px;border-radius:6px;background:var(--blk);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.fp-ck svg{width:11px;height:11px;stroke:var(--y);stroke-width:2.5;fill:none}
+.mock{background:var(--white);border:1px solid var(--border);border-radius:20px;padding:1.4rem;box-shadow:var(--sh2);min-height:300px;display:flex;flex-direction:column;gap:.85rem;position:relative;overflow:hidden}
+.mock::before{content:'';position:absolute;top:-40px;right:-40px;width:140px;height:140px;border-radius:50%;background:radial-gradient(circle,rgba(245,200,0,.1),transparent 70%);pointer-events:none}
+.m-bar{display:flex;align-items:center;gap:.4rem;padding-bottom:.7rem;border-bottom:1px solid var(--border)}
+.m-dots{display:flex;gap:.3rem}
+.m-dot{width:9px;height:9px;border-radius:50%}
+.m-ttl{font-family:'Syne',sans-serif;font-size:.72rem;font-weight:600;color:var(--gray2);margin-left:.3rem}
+.m-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem}
+.m-m{background:var(--off);border:1px solid var(--border);border-radius:10px;padding:.65rem;position:relative;overflow:hidden}
+.m-m::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2.5px}
+.m-m.up::after{background:var(--green)}.m-m.dn::after{background:var(--red)}.m-m.nt::after{background:var(--y)}
+.m-lbl{font-size:.6rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--gray2);margin-bottom:.25rem;font-family:'Syne',sans-serif}
+.m-val{font-family:'Syne',sans-serif;font-size:1rem;font-weight:800;color:var(--blk)}
+.m-chg{font-size:.6rem;font-weight:600;margin-top:.18rem}
+.m-chg.up{color:var(--green)}.m-chg.dn{color:var(--red)}.m-chg.nt{color:var(--yd)}
+.m-chart{display:flex;align-items:flex-end;gap:.35rem;height:64px;background:var(--off);border:1px solid var(--border);border-radius:10px;padding:.45rem .55rem}
+.m-bar-item{flex:1;background:rgba(245,200,0,.5);border-radius:3px 3px 0 0}
+.m-bar-item.hi{background:var(--blk)}
+.flt{position:absolute;background:var(--white);border:1px solid var(--border);border-radius:10px;padding:.36rem .68rem;font-size:.7rem;font-weight:600;color:var(--blk);box-shadow:var(--sh2);display:flex;align-items:center;gap:.3rem;white-space:nowrap}
+.flt.a{top:14px;right:-14px;animation:fltbob 3s ease-in-out infinite}
+.flt.b{bottom:32px;left:-14px;animation:fltbob 3s ease-in-out 1.2s infinite}
+@keyframes fltbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.m-ai{background:var(--blk);border-radius:14px 14px 14px 4px;padding:.7rem .9rem;font-size:.72rem;color:var(--white);line-height:1.5}
+.m-ai-badge{display:inline-flex;align-items:center;gap:.25rem;background:var(--y);color:var(--blk);font-size:.6rem;font-weight:800;padding:.16rem .45rem;border-radius:100px;margin-bottom:.3rem;font-family:'Syne',sans-serif}
+.m-user{background:var(--off);border:1px solid var(--border);border-radius:14px 14px 4px 14px;padding:.55rem .85rem;font-size:.72rem;color:var(--blk);margin-left:1.5rem}
+.m-typing{display:flex;gap:.28rem;padding:.45rem .85rem;background:var(--off);border:1px solid var(--border);border-radius:14px;width:fit-content;align-items:center}
+.td{width:5px;height:5px;border-radius:50%;background:var(--y);animation:td .8s ease-in-out infinite}
+.td:nth-child(2){animation-delay:.15s}.td:nth-child(3){animation-delay:.3s}
+@keyframes td{0%,80%,100%{transform:translateY(0);opacity:.35}40%{transform:translateY(-5px);opacity:1}}
+.m-srow{display:flex;align-items:center;gap:.4rem;padding:.42rem .65rem;border-radius:8px;font-size:.72rem;font-weight:500;color:var(--blk);border:1px solid transparent;cursor:default}
+.m-srow.on{background:var(--yl);border-color:rgba(245,200,0,.35)}
+.m-sdot{width:6px;height:6px;border-radius:50%;background:var(--y);flex-shrink:0}
+.m-tg{display:grid;grid-template-columns:1fr 1fr;gap:.4rem;flex:1}
+.m-tc{border:1.5px solid var(--border);border-radius:9px;padding:.6rem .7rem}
+.m-tc.sel{border-color:var(--blk);background:var(--blk)}
+.m-tn{font-family:'Syne',sans-serif;font-size:.74rem;font-weight:700;color:var(--blk);margin-bottom:.12rem}
+.m-tc.sel .m-tn{color:var(--white)}
+.m-td{font-size:.64rem;color:var(--gray)}
+.m-tc.sel .m-td{color:rgba(255,255,255,.45)}
+@media(max-width:860px){.fpanel.on{grid-template-columns:1fr}.mock{display:none}}
+
+/* HOW */
+.how{padding:5.5rem 2rem;background:var(--white)}
+.how-inner{max-width:1100px;margin:0 auto}
+.how-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1.5rem;margin-top:3rem;position:relative}
+.how-grid::before{content:'';position:absolute;top:26px;left:calc(12.5% + 13px);right:calc(12.5% + 13px);height:0;border-top:2px dashed rgba(245,200,0,.4)}
+.how-step{text-align:center;padding:1rem .7rem;opacity:0;transform:translateY(18px);transition:opacity .55s,transform .55s}
+.how-step.vis{opacity:1;transform:none}
+.how-n{width:52px;height:52px;border-radius:50%;background:var(--y);color:var(--blk);font-family:'Syne',sans-serif;font-weight:800;font-size:1.15rem;display:flex;align-items:center;justify-content:center;margin:0 auto 1.1rem;position:relative;z-index:1;box-shadow:0 0 0 7px rgba(245,200,0,.1)}
+.how-t{font-family:'Syne',sans-serif;font-weight:700;font-size:.96rem;color:var(--blk);margin-bottom:.4rem}
+.how-d{font-size:.83rem;color:var(--gray);line-height:1.6}
+@media(max-width:700px){.how-grid{grid-template-columns:1fr 1fr}.how-grid::before{display:none}}
+
+/* APP */
+#app{padding:5.5rem 2rem 4rem;background:var(--off);border-top:1px solid var(--border)}
+.app-wrap{max-width:1100px;margin:0 auto}
+.app-head{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:1.5rem;margin-bottom:2rem}
+.sample-btn{display:inline-flex;align-items:center;gap:.4rem;font-size:.78rem;font-weight:600;color:var(--gray2);background:var(--white);border:1px solid var(--border);border-radius:100px;padding:.36rem .88rem;cursor:pointer;font-family:'Syne',sans-serif;transition:all .2s}
+.sample-btn:hover{border-color:var(--blk);color:var(--blk);background:var(--white)}
+
+/* REPORT TYPE */
+.rtype-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.6rem;margin-bottom:1.5rem}
+.rts{border:1.5px solid var(--border);border-radius:14px;padding:.85rem .9rem;cursor:pointer;transition:all .2s;background:var(--white);display:flex;flex-direction:column;gap:.25rem}
+.rts:hover{border-color:var(--y);background:var(--yg)}
+.rts.on{border-color:var(--blk);background:var(--blk)}
+.rts.on .rts-name{color:var(--white)}
+.rts.on .rts-desc{color:rgba(255,255,255,.5)}
+.rts-ico{font-size:1.15rem;margin-bottom:.1rem}
+.rts-name{font-family:'Syne',sans-serif;font-size:.83rem;font-weight:700;color:var(--blk)}
+.rts-desc{font-size:.71rem;color:var(--gray);line-height:1.3}
+@media(max-width:700px){.rtype-grid{grid-template-columns:1fr 1fr}}
+
+/* WIZARD */
+.wsteps{display:flex;gap:.35rem;background:var(--white);border:1px solid var(--border);border-radius:14px;padding:.35rem;overflow-x:auto;margin-bottom:1.5rem}
+.wst{flex:1;min-width:100px;padding:.55rem 1rem;border-radius:10px;border:none;background:transparent;font-family:'Syne',sans-serif;font-size:.8rem;font-weight:600;color:var(--gray);cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:.35rem;white-space:nowrap}
+.wst:hover{background:var(--off2)}
+.wst.on{background:var(--blk);color:var(--white)}
+.wst.done{color:var(--green)}
+.wsn{width:17px;height:17px;border-radius:50%;background:rgba(0,0,0,.07);font-size:.62rem;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-weight:700}
+.wst.on .wsn{background:var(--y);color:var(--blk)}
+.wst.done .wsn::before{content:'✓';font-size:.65rem}
+.prog{height:3px;background:var(--border);border-radius:2px;margin-bottom:2rem;overflow:hidden}
+.prog-f{height:100%;background:linear-gradient(90deg,var(--y),var(--blk));border-radius:2px;transition:width .45s cubic-bezier(.4,0,.2,1)}
+.wp{display:none;animation:fup .3s both}
+.wp.on{display:block}
+
+/* FORM CARDS */
+.wcard{background:var(--white);border:1px solid var(--border);border-radius:24px;padding:1.85rem;margin-bottom:1.1rem;box-shadow:var(--sh)}
+.wcard:hover{box-shadow:var(--sh2)}
+.wch{display:flex;align-items:center;gap:.65rem;margin-bottom:.3rem}
+.wcico{width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0;background:var(--yl);border:1px solid rgba(245,200,0,.35)}
+.wctitle{font-family:'Syne',sans-serif;font-size:.98rem;font-weight:700;color:var(--blk)}
+.wcsub{font-size:.82rem;color:var(--gray);line-height:1.5;margin-bottom:1.4rem;padding-left:50px}
+.fg{display:flex;flex-direction:column;gap:.35rem;margin-bottom:.85rem}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:.9rem}
+.fg.full{grid-column:1/-1}.fgrid .fg{margin-bottom:0}
+label{font-family:'Syne',sans-serif;font-size:.76rem;font-weight:700;color:var(--blk);letter-spacing:.02em}
+.lh{font-weight:400;color:var(--gray2);font-family:'Plus Jakarta Sans',sans-serif}
+input,select,textarea{border:1.5px solid var(--border);border-radius:10px;padding:.65rem .95rem;font-family:'Plus Jakarta Sans',sans-serif;font-size:.89rem;color:var(--blk);background:var(--white);transition:border-color .2s,box-shadow .2s;width:100%;outline:none}
+input::placeholder,textarea::placeholder{color:var(--gray3)}
+input:focus,select:focus,textarea:focus{border-color:var(--y);box-shadow:0 0 0 3px rgba(245,200,0,.13)}
+textarea{resize:vertical;min-height:82px;line-height:1.65}
+select{cursor:pointer}
+@media(max-width:600px){.fgrid{grid-template-columns:1fr}}
+
+/* CHIPS */
+.chips{display:flex;flex-wrap:wrap;gap:.42rem}
+.chip{padding:.4rem .9rem;border-radius:100px;border:1.5px solid var(--border);font-size:.79rem;font-weight:600;cursor:pointer;transition:all .2s;font-family:'Syne',sans-serif;color:var(--gray);user-select:none;background:var(--white)}
+.chip:hover{border-color:var(--y);background:var(--yl);color:#7A5F00}
+.chip.on{background:var(--blk);border-color:var(--blk);color:var(--white)}
+
+/* METRICS TABLE */
+.mth{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 36px;gap:.5rem;margin-bottom:.38rem}
+.mth label{font-size:.7rem;color:var(--gray2)}
+.mrow{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 36px;gap:.5rem;align-items:center;margin-bottom:.42rem}
+.mrow input{padding:.5rem .65rem;font-size:.84rem}
+.add-m{display:inline-flex;align-items:center;gap:.35rem;border:1.5px dashed var(--border2);background:transparent;border-radius:10px;padding:.5rem .9rem;font-size:.78rem;font-weight:600;color:var(--gray);cursor:pointer;transition:all .2s;font-family:'Syne',sans-serif;margin-top:.2rem}
+.add-m:hover{border-color:var(--y);color:var(--blk);background:var(--yl)}
+.del-m{width:32px;height:32px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--gray2);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1rem;transition:all .2s;flex-shrink:0}
+.del-m:hover{background:var(--redl);border-color:var(--red);color:var(--red)}
+@media(max-width:600px){.mth{display:none}.mrow{grid-template-columns:1fr 1fr}.mrow input:first-child{grid-column:1/-1}}
+
+/* TONE */
+.tgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:.65rem}
+.tc{border:1.5px solid var(--border);border-radius:14px;padding:.9rem 1rem;cursor:pointer;transition:all .2s;position:relative;background:var(--white)}
+.tc:hover{border-color:rgba(245,200,0,.6);background:var(--yg)}
+.tc.on{border-color:var(--blk);background:var(--blk)}
+.tc.on .tn{color:var(--white)}.tc.on .td2{color:rgba(255,255,255,.48)}
+.tchk{position:absolute;top:9px;right:9px;width:17px;height:17px;border-radius:50%;background:var(--y);display:none;align-items:center;justify-content:center;font-size:.6rem;color:var(--blk);font-weight:800}
+.tc.on .tchk{display:flex}
+.tn{font-family:'Syne',sans-serif;font-weight:700;font-size:.87rem;margin-bottom:.25rem;color:var(--blk)}
+.td2{font-size:.73rem;color:var(--gray);line-height:1.4}
+@media(max-width:600px){.tgrid{grid-template-columns:1fr 1fr}}
+
+/* SECTION TOGGLES */
+.stogs{display:flex;flex-wrap:wrap;gap:.42rem}
+.stog{display:flex;align-items:center;gap:.35rem;cursor:pointer;font-size:.83rem;padding:.4rem .85rem;border:1.5px solid var(--border);border-radius:10px;background:var(--white);transition:all .2s;user-select:none}
+.stog input{display:none}
+.stog:has(input:checked){border-color:var(--blk);background:var(--blk);color:var(--white)}
+.stog-dot{width:6px;height:6px;border-radius:50%;background:var(--y);flex-shrink:0;display:none}
+.stog:has(input:checked) .stog-dot{display:block}
+
+/* BUTTONS */
+.btn-row{display:flex;gap:.65rem;justify-content:flex-end;margin-top:1.6rem;flex-wrap:wrap;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:.45rem;padding:.7rem 1.65rem;border-radius:100px;font-family:'Syne',sans-serif;font-weight:700;font-size:.88rem;border:none;cursor:pointer;transition:all .2s}
+.btn-blk{background:var(--blk);color:var(--white)}
+.btn-blk:hover{transform:translateY(-1px);box-shadow:0 6px 22px rgba(0,0,0,.18)}
+.btn-y{background:var(--y);color:var(--blk)}
+.btn-y:hover{background:var(--yd);transform:translateY(-1px);box-shadow:0 6px 22px rgba(245,200,0,.35)}
+.btn-ol{background:transparent;border:1.5px solid var(--border2);color:var(--blk)}
+.btn-ol:hover{border-color:var(--blk);background:var(--off)}
+
+/* LOADING */
+.load-ov{position:fixed;inset:0;background:rgba(248,247,243,.95);backdrop-filter:blur(12px);z-index:200;display:none;align-items:center;justify-content:center;flex-direction:column;gap:1.75rem}
+.load-ov.show{display:flex}
+.load-ring{width:54px;height:54px;border-radius:50%;border:2.5px solid var(--border);border-top-color:var(--blk);animation:spin .75s linear infinite;position:relative}
+.load-ring::after{content:'';position:absolute;inset:5px;border-radius:50%;border:2px solid transparent;border-top-color:var(--y);animation:spin .5s linear infinite reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+.load-steps{display:flex;flex-direction:column;gap:.55rem;min-width:230px}
+.ls{display:flex;align-items:center;gap:.55rem;font-size:.84rem;color:var(--gray2);transition:color .3s}
+.ls.on{color:var(--blk);font-weight:600}
+.ls.done{color:var(--green)}
+.ls-dot{width:7px;height:7px;border-radius:50%;background:var(--border);flex-shrink:0;transition:background .3s}
+.ls.on .ls-dot{background:var(--y);box-shadow:0 0 0 3px rgba(245,200,0,.17)}
+.ls.done .ls-dot{background:var(--green)}
+
+/* REPORT */
+.rshell{background:var(--white);border:1px solid var(--border);border-radius:24px;overflow:hidden;box-shadow:var(--sh3)}
+.rtbar{background:var(--blk);padding:1rem 1.6rem;display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.rtb-l{display:flex;align-items:center;gap:.85rem}
+.rtb-dots{display:flex;gap:.3rem}
+.rtb-dot{width:10px;height:10px;border-radius:50%}
+.rtb-lbl{font-size:.67rem;color:rgba(255,255,255,.38);font-family:'Syne',sans-serif;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+.rtb-name{font-family:'Syne',sans-serif;font-size:.92rem;font-weight:700;color:var(--white)}
+.rtb-btns{display:flex;gap:.42rem;flex-wrap:wrap}
+.rtb-btn{display:inline-flex;align-items:center;gap:.3rem;padding:.4rem .85rem;border-radius:100px;font-family:'Syne',sans-serif;font-size:.74rem;font-weight:700;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:rgba(255,255,255,.75);cursor:pointer;transition:all .2s}
+.rtb-btn:hover{background:rgba(255,255,255,.12);color:var(--white)}
+.rtb-btn.y{background:var(--y);border-color:var(--y);color:var(--blk)}
+.rtb-btn.y:hover{background:var(--yd)}
+.rcanvas{padding:2.5rem;max-height:72vh;overflow-y:auto}
+.rcanvas::-webkit-scrollbar{width:4px}
+.rcanvas::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+.r-head{display:flex;justify-content:space-between;align-items:flex-start;padding-bottom:1.75rem;border-bottom:2px solid var(--blk);margin-bottom:2.25rem;gap:1rem;flex-wrap:wrap}
+.r-ag{font-family:'Syne',sans-serif;font-size:1.4rem;font-weight:800;color:var(--blk);letter-spacing:-.025em}
+.r-per{font-size:.77rem;color:var(--gray2);margin-top:.28rem}
+.r-cpill{background:var(--yl);border:1px solid rgba(245,200,0,.5);border-radius:14px;padding:.82rem 1.25rem;text-align:right}
+.r-cfor{font-size:.67rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--gray2);font-family:'Syne',sans-serif}
+.r-cname{font-family:'Syne',sans-serif;font-size:.98rem;font-weight:800;color:var(--blk);margin-top:.16rem}
+.r-sec{margin-bottom:2rem}
+.r-slbl{font-family:'Syne',sans-serif;font-size:.65rem;font-weight:800;text-transform:uppercase;letter-spacing:.12em;color:var(--gray2);margin-bottom:.8rem;display:flex;align-items:center;gap:.5rem}
+.r-slbl::after{content:'';flex:1;height:1px;background:var(--border)}
+.r-summary{background:var(--off);border-radius:14px;padding:1.25rem 1.45rem;font-size:.93rem;line-height:1.8;color:var(--blk)}
+.r-mgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:.8rem}
+.r-m{border:1px solid var(--border);border-radius:14px;padding:1rem;position:relative;overflow:hidden;background:var(--white)}
+.r-m::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;border-radius:0 0 14px 14px}
+.r-m.up::after{background:var(--green)}.r-m.dn::after{background:var(--red)}.r-m.nt::after{background:var(--y)}
+.r-ml{font-family:'Syne',sans-serif;font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--gray2);margin-bottom:.35rem}
+.r-mv{font-family:'Syne',sans-serif;font-size:1.55rem;font-weight:800;color:var(--blk);line-height:1;letter-spacing:-.03em}
+.r-mc{font-size:.7rem;margin-top:.3rem;font-weight:700}
+.r-mc.up{color:var(--green)}.r-mc.dn{color:var(--red)}.r-mc.nt{color:var(--gray2)}
+.r-mt{font-size:.65rem;color:var(--gray3);margin-top:.15rem}
+.r-hls{display:flex;flex-direction:column;gap:.52rem}
+.r-hl{display:flex;gap:.65rem;align-items:flex-start;padding:.78rem 1rem;border-radius:12px;font-size:.88rem;line-height:1.55}
+.r-hl.win{background:var(--greenl);border-left:3px solid var(--green)}
+.r-hl.watch{background:var(--yl);border-left:3px solid var(--y)}
+.r-hl.action{background:#EEF4FF;border-left:3px solid var(--blue)}
+.r-hl-ico{font-size:.9rem;flex-shrink:0;margin-top:.1rem}
+.r-body{font-size:.91rem;line-height:1.8;color:var(--blk)}
+.r-foot{margin-top:2.25rem;padding-top:1.25rem;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.65rem}
+.r-foot-brand{font-family:'Syne',sans-serif;font-size:.73rem;color:var(--gray2)}
+.r-foot-brand strong{color:var(--blk)}
+.r-foot-url{font-size:.7rem;color:var(--gray3)}
+
+/* CTA */
+.cta{padding:6rem 2rem;text-align:center;background:var(--blk);position:relative;overflow:hidden}
+.cta-gl{position:absolute;left:-100px;top:50%;transform:translateY(-50%);width:400px;height:400px;border-radius:50%;background:radial-gradient(circle,rgba(245,200,0,.13),transparent 70%)}
+.cta-gr{position:absolute;right:-100px;top:50%;transform:translateY(-50%);width:400px;height:400px;border-radius:50%;background:radial-gradient(circle,rgba(245,200,0,.08),transparent 70%)}
+.cta-in{position:relative;z-index:1;max-width:620px;margin:0 auto}
+.cta-lbl{font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.38);font-family:'Syne',sans-serif;margin-bottom:1.1rem;display:block}
+.cta-h2{font-family:'Syne',sans-serif;font-size:clamp(1.9rem,5vw,3rem);font-weight:800;color:var(--white);letter-spacing:-.04em;line-height:1.08;margin-bottom:1.1rem}
+.cta-h2 span{color:var(--y)}
+.cta-sub{font-size:.97rem;color:rgba(255,255,255,.47);line-height:1.7;margin-bottom:2.25rem}
+.cta-btn{display:inline-flex;align-items:center;gap:.55rem;background:var(--y);color:var(--blk);padding:.92rem 2.1rem;border-radius:100px;font-family:'Syne',sans-serif;font-weight:800;font-size:.97rem;border:none;cursor:pointer;transition:all .25s}
+.cta-btn:hover{background:var(--yd);transform:translateY(-3px);box-shadow:0 14px 44px rgba(245,200,0,.35)}
+.cta-note{margin-top:.9rem;font-size:.76rem;color:rgba(255,255,255,.27)}
+
+/* FOOTER */
+footer{background:var(--blk2);border-top:1px solid rgba(255,255,255,.06);padding:1.75rem 2.5rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.9rem}
+.ft-logo{font-family:'Syne',sans-serif;font-weight:800;font-size:.98rem;color:var(--y)}
+.ft-copy{font-size:.76rem;color:rgba(255,255,255,.27)}
+.ft-links{display:flex;gap:1.4rem}
+.ft-links a{font-size:.76rem;color:rgba(255,255,255,.37);text-decoration:none;transition:color .2s}
+.ft-links a:hover{color:var(--y)}
+</style>
+</head>
+<body>
+
+<nav id="mainNav">
+  <a class="nav-logo" href="#"><span class="ndot"></span>ReportFlow AI</a>
+  <ul class="nav-links">
+    <li><a href="#features">Features</a></li>
+    <li><a href="#how">How it works</a></li>
+    <li><a href="#app">Try the Tool</a></li>
+  </ul>
+  <div style="display:flex;align-items:center;gap:.75rem">
+    <span class="nav-by">By Rashid Hanif, Dubai</span>
+    <button class="nav-cta" onclick="document.getElementById('app').scrollIntoView({behavior:'smooth'})">Try Free</button>
+  </div>
+</nav>
+
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-glow"></div>
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+  <div class="hero-inner">
+    <div class="hero-pill"><span class="pill-dot"></span>Works for any agency or consultant, Dubai UAE</div>
+    <h1 class="hero-h1">Stop spending hours on reports<br>that should take <span class="cycle" id="cycleEl">60 seconds.</span></h1>
+    <p class="hero-sub">ReportFlow AI reads your project data and writes a complete, professional, branded client report instantly. Marketing, web design, SEO, consulting and any deliverable.</p>
+    <div class="hero-btns">
+      <button class="btn-blk-lg" onclick="document.getElementById('app').scrollIntoView({behavior:'smooth'})">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13,2 3,14 12,14 11,22 21,10 12,10"/></svg>
+        Generate Your First Report
+      </button>
+      <a class="btn-ghost-lg" href="#features">See how it works</a>
+    </div>
+    <p class="hero-note">Free, no sign-up required. Built by Rashid Hanif, AI Automation Consultant, Dubai</p>
+    <div class="hero-chips">
+      <div class="hchip"><div class="hchip-icon">⏱</div><strong>56 hrs</strong>&nbsp;saved per week</div>
+      <div class="hchip"><div class="hchip-icon">⚡</div><strong>60 sec</strong>&nbsp;to generate</div>
+      <div class="hchip"><div class="hchip-icon">📋</div><strong>Any</strong>&nbsp;report type</div>
+      <div class="hchip"><div class="hchip-icon">🎨</div><strong>Branded</strong>&nbsp;output</div>
+    </div>
+  </div>
+</section>
+
+<div class="mq"><div class="mq-track" id="mqTrack"></div></div>
+
+<section class="stats"><div class="stats-grid" id="statsGrid">
+  <div class="stat-box"><div class="stat-n">56<em>hrs</em></div><div class="stat-l">wasted per week on manual reporting by the average agency</div></div>
+  <div class="stat-box"><div class="stat-n">60<em>sec</em></div><div class="stat-l">to generate a complete professional report with ReportFlow AI</div></div>
+  <div class="stat-box"><div class="stat-n">137<em>hrs</em></div><div class="stat-l">saved per month after agencies automate their reporting workflow</div></div>
+  <div class="stat-box"><div class="stat-n">8+<em>types</em></div><div class="stat-l">of client reports supported, from ad campaigns to web projects</div></div>
+</div></section>
+
+<section class="features" id="features">
+  <div class="feat-wrap">
+    <div class="sec-label">Features</div>
+    <h2 class="sec-h2">Everything your agency needs<br>to report smarter and faster.</h2>
+    <p class="sec-sub">Works for any project type. Marketing, web design, SEO, consulting and more. Not just ads.</p>
+    <div class="feat-tabs">
+      <button class="ftab on" onclick="showFT(0,this)">📊 Smart Metrics</button>
+      <button class="ftab" onclick="showFT(1,this)">🤖 AI Writing</button>
+      <button class="ftab" onclick="showFT(2,this)">🎨 Branded Output</button>
+      <button class="ftab" onclick="showFT(3,this)">📂 Any Report Type</button>
+    </div>
+    <div id="fp0" class="fpanel on">
+      <div>
+        <div class="fp-tag">Metrics Engine</div>
+        <h3 class="fp-h3">Enter once. Get trends, comparisons and insights automatically.</h3>
+        <p class="fp-desc">Paste your numbers from any platform. ReportFlow calculates percentage changes, flags what is up or down, and shows when you hit or missed targets.</p>
+        <div class="fp-pts">
+          <div class="fp-pt"><div class="fp-ck"><svg viewBox="0 0 12 10"><polyline points="1,5 4,8 11,1"/></svg></div>Auto percentage change vs previous period</div>
+          <div class="fp-pt"><div class="fp-ck"><svg viewBox="0 0 12 10"><polyline points="1,5 4,8 11,1"/></svg></div>Visual up/down indicators on every KPI card</div>
+          <div class="fp-pt"><div class="fp-ck"><svg viewBox="0 0 12 10"><polyline points="1,5 4,8 11,1"/></svg></div>Target tracking — shows clearly if you hit the goal</div>
+          <div class="fp-pt"><div class="fp-ck"><svg viewBox="0 0 12 10"><polyline points="1,5 4,8 11,1"/></svg></div>Unlimited metrics — add as many KPIs as you track</div>
+        </div>
+      </div>
+      <div class="mock" style="position:relative">
+        <div class="m-bar"><div class="m-dots"><div class="m-dot" style="background:#FF5F56"></div><div class="m-dot" style="background:#FFBD2E"></div><div class="m-dot" style="background:#27C93F"></div></div><span class="m-ttl">May 2025 · FreshBrew Coffee</span></div>
+        <div class="m-grid">
+          <div class="m-m up"><div class="m-lbl">ROAS</div><div class="m-val">4.2x</div><div class="m-chg up">↑ 35%</div></div>
+          <div class="m-m up"><div class="m-lbl">Leads</div><div class="m-val">847</div><div class="m-chg up">↑ 36%</div></div>
+          <div class="m-m dn"><div class="m-lbl">CPL</div><div class="m-val">AED 28</div><div class="m-chg dn">↓ 32% ✓</div></div>
+        </div>
+        <div class="m-grid">
+          <div class="m-m nt"><div class="m-lbl">CTR</div><div class="m-val">3.8%</div><div class="m-chg nt">↑ 31%</div></div>
+          <div class="m-m up"><div class="m-lbl">Open Rate</div><div class="m-val">31%</div><div class="m-chg up">↑ 29%</div></div>
+          <div class="m-m up"><div class="m-lbl">Reach</div><div class="m-val">128K</div><div class="m-chg up">↑ 36%</div></div>
+        </div>
+        <div class="m-chart">
+          <div class="m-bar-item" style="height:40%"></div><div class="m-bar-item" style="height:55%"></div><div class="m-bar-item" style="height:48%"></div><div class="m-bar-item" style="height:70%"></div><div class="m-bar-item hi" style="height:92%"></div><div class="m-bar-item" style="height:78%"></div><div class="m-bar-item" style="height:86%"></div>
+        </div>
+        <div class="flt a">✅ Target hit: 750 leads</div>
+        <div class="flt b">📈 Best month on record</div>
+      </div>
+    </div>
+    <div id="fp1" class="fpanel">
+      <div>
+        <div class="fp-tag">AI Writing</div>
+        <h3 class="fp-h3">AI reads your data and writes the full report for you.</h3>
+        <p class="fp-desc">No more staring at a blank page. Our AI analyzes your numbers and context, then writes a complete professional narrative covering summary, analysis, wins, and recommendations.</p>
+        <div class="fp-pts">
+          <div class="fp-pt"><div class="fp-ck"><svg viewBox="0 0 12 10"><polyline points="1,5 4,8 11,1"/></svg></div>Executive summary written from your actual data</div>
+          <div class="fp-pt"><div class="fp-ck"><svg viewBox="0 0 12 10"><polyline points="1,5 4,8 11,1"/></svg></div>Wins, watch-points, and action items auto-generated</div>
+          <div class="fp-pt"><div class="fp-ck"><svg viewBox="0 0 12 10"><polyline points="1,5 4,8 11,1"/></svg></div>Context-aware — add notes and AI adjusts the writing</div>
+          <div class="fp-pt"><div class="fp-ck"><svg viewBox="0 0 12 10"><polyline points="1,5 4,8 11,1"/></svg></div>Regenerate anytime for a completely fresh version</div>
+        </div>
+      </div>
+      <div class="mock">
+        <div class="m-bar"><div class="m-dots"><div class="m-dot" style="background:#FF5F56"></div><div class="m-dot" style="background:#FFBD2E"></div><div class="m-dot" style="background:#27C93F"></div></div><span class="m-ttl">AI is writing your report...</span></div>
+        <div class="m-ai"><div class="m-ai-badge">⚡ ReportFlow AI</div><br>May 2025 was a strong month for FreshBrew Coffee. ROAS climbed to 4.2x beating your target, while Cost Per Lead fell 32% to AED 28...</div>
+        <div class="m-user">What should we focus on in June?</div>
+        <div class="m-typing"><div class="td"></div><div class="td"></div><div class="td"></div><span style="font-size:.7rem;color:var(--gray2);margin-left:.3rem">AI writing...</span></div>
+      </div>
+    </div>
+    <div id="fp2" class="fpanel">
+      <div>
+        <div class="fp-tag">White-Label Ready</div>
+        <h3 class="fp-h3">Your agency name. Your branding. Your client sees quality.</h3>
+        <p class="fp-desc">Every report has your agency name at the top, your client details, the reporting period, and a professional layout. Print to PDF in one click and send directly to your client.</p>
+        <div class="fp-pts">
+          <div class="fp-pt"><div class="fp-ck"><svg viewBox="0 0 12 10"><polyline points="1,5 4,8 11,1"/></svg></div>Agency name and account manager on every report</div>
+          <div class="fp-pt"><div class="fp-ck"><svg viewBox="0 0 12 10"><polyline points="1,5 4,8 11,1"/></svg></div>Client name, project type, and period clearly labelled</div>
+          <div class="fp-pt"><div class="fp-ck"><svg viewBox="0 0 12 10"><polyline points="1,5 4,8 11,1"/></svg></div>One-click Print to PDF to send to client in seconds</div>
+          <div class="fp-pt"><div class="fp-ck"><svg viewBox="0 0 12 10"><polyline points="1,5 4,8 11,1"/></svg></div>Copy as text for Notion, Slides, or email</div>
+        </div>
+      </div>
+      <div class="mock">
+        <div class="m-bar"><div class="m-dots"><div class="m-dot" style="background:#FF5F56"></div><div class="m-dot" style="background:#FFBD2E"></div><div class="m-dot" style="background:#27C93F"></div></div><span class="m-ttl">Northflow Digital · Report</span></div>
+        <div style="border-bottom:2px solid var(--blk);padding-bottom:.65rem;margin-bottom:.65rem;display:flex;justify-content:space-between;align-items:flex-start">
+          <div><div style="font-family:'Syne',sans-serif;font-size:.93rem;font-weight:800">Northflow Digital</div><div style="font-size:.68rem;color:var(--gray2);margin-top:.18rem">Client Report · May 2025</div></div>
+          <div style="background:var(--yl);border:1px solid rgba(245,200,0,.5);border-radius:9px;padding:.45rem .75rem;text-align:right"><div style="font-size:.6rem;color:var(--gray2);font-weight:700;text-transform:uppercase;font-family:'Syne',sans-serif">Prepared for</div><div style="font-family:'Syne',sans-serif;font-size:.8rem;font-weight:800">FreshBrew Coffee</div></div>
+        </div>
+        <div class="m-srow on"><span class="m-sdot"></span>Executive Summary</div>
+        <div class="m-srow"><span class="m-sdot"></span>Key Results</div>
+        <div class="m-srow"><span class="m-sdot"></span>Wins and Highlights</div>
+        <div class="m-srow"><span class="m-sdot"></span>Performance Analysis</div>
+        <div class="m-srow"><span class="m-sdot"></span>Next Steps</div>
+        <div style="margin-top:.65rem;padding-top:.65rem;border-top:1px solid var(--border);font-size:.66rem;color:var(--gray3);display:flex;justify-content:space-between"><span>Built by <strong style="color:var(--blk)">Rashid Hanif</strong></span><span>rashidhanif.github.io</span></div>
+      </div>
+    </div>
+    <div id="fp3" class="fpanel">
+      <div>
+        <div class="fp-tag">Universal Tool</div>
+        <h3 class="fp-h3">Not just ads. Any deliverable your clients pay for.</h3>
+        <p class="fp-desc">Whether you ran a Meta campaign, built a website, wrote SEO content, or delivered a consulting strategy, ReportFlow generates the right report for every type of work you do.</p>
+        <div class="fp-pts">
+          <div class="fp-pt"><div class="fp-ck"><svg viewBox="0 0 12 10"><polyline points="1,5 4,8 11,1"/></svg></div>Marketing and advertising campaign reports</div>
+          <div class="fp-pt"><div class="fp-ck"><svg viewBox="0 0 12 10"><polyline points="1,5 4,8 11,1"/></svg></div>Web design and development project updates</div>
+          <div class="fp-pt"><div class="fp-ck"><svg viewBox="0 0 12 10"><polyline points="1,5 4,8 11,1"/></svg></div>SEO, content, and social media progress reports</div>
+          <div class="fp-pt"><div class="fp-ck"><svg viewBox="0 0 12 10"><polyline points="1,5 4,8 11,1"/></svg></div>Consulting, automation, and strategy summaries</div>
+        </div>
+      </div>
+      <div class="mock">
+        <div class="m-bar"><div class="m-dots"><div class="m-dot" style="background:#FF5F56"></div><div class="m-dot" style="background:#FFBD2E"></div><div class="m-dot" style="background:#27C93F"></div></div><span class="m-ttl">Select Your Report Type</span></div>
+        <div class="m-tg" style="display:grid;grid-template-columns:1fr 1fr;gap:.45rem;flex:1">
+          <div class="m-tc"><div class="m-tn">📊 Ad Campaign</div><div class="m-td">Meta, Google, TikTok</div></div>
+          <div class="m-tc sel"><div class="m-tn">🌐 Web Project</div><div class="m-td">Design, dev milestones</div></div>
+          <div class="m-tc"><div class="m-tn">🔍 SEO Report</div><div class="m-td">Rankings, traffic</div></div>
+          <div class="m-tc"><div class="m-tn">📝 Consulting</div><div class="m-td">Strategy, recommendations</div></div>
+          <div class="m-tc"><div class="m-tn">📱 Social Media</div><div class="m-td">Growth, engagement</div></div>
+          <div class="m-tc"><div class="m-tn">⚙️ Automation</div><div class="m-td">Workflows, time saved</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="how" id="how">
+  <div class="how-inner">
+    <div class="sec-label">Process</div>
+    <h2 class="sec-h2">From raw data to client-ready<br>report in 4 simple steps.</h2>
+    <div class="how-grid" id="howGrid">
+      <div class="how-step"><div class="how-n">1</div><div class="how-t">Choose report type</div><div class="how-d">Select what kind of work you delivered. Ads, web, SEO, consulting, social and more.</div></div>
+      <div class="how-step"><div class="how-n">2</div><div class="how-t">Enter your details</div><div class="how-d">Add agency name, client name, period, and your key results or milestones.</div></div>
+      <div class="how-step"><div class="how-n">3</div><div class="how-t">Pick tone and style</div><div class="how-d">Choose from 6 writing tones to match your client relationship.</div></div>
+      <div class="how-step"><div class="how-n">4</div><div class="how-t">Generate and send</div><div class="how-d">AI writes the full report in seconds. Copy, print as PDF, or regenerate.</div></div>
+    </div>
+  </div>
+</section>
+
+<section id="app">
+  <div class="app-wrap">
+    <div class="app-head">
+      <div><div class="sec-label">Generate Report</div><h2 class="sec-h2" style="margin-bottom:.2rem">Create your report now.</h2><p style="font-size:.87rem;color:var(--gray)">Free. No sign-up. Fill in your details and generate instantly.</p></div>
+      <button class="sample-btn" onclick="fillSample()">✦ Try with sample data</button>
+    </div>
+
+    <div class="wcard">
+      <div class="wch"><div class="wcico">📂</div><div class="wctitle">What type of report do you need?</div></div>
+      <p class="wcsub">Select your report type. This helps the AI write the most relevant content.</p>
+      <div class="rtype-grid" id="rtypeGrid">
+        <div class="rts on" onclick="selRtype(this,'ad_campaign')"><div class="rts-ico">📊</div><div class="rts-name">Ad Campaign</div><div class="rts-desc">Meta, Google, TikTok, Snapchat</div></div>
+        <div class="rts" onclick="selRtype(this,'web_project')"><div class="rts-ico">🌐</div><div class="rts-name">Web Project</div><div class="rts-desc">Design, development, milestones</div></div>
+        <div class="rts" onclick="selRtype(this,'seo')"><div class="rts-ico">🔍</div><div class="rts-name">SEO / Content</div><div class="rts-desc">Rankings, traffic, content</div></div>
+        <div class="rts" onclick="selRtype(this,'social_media')"><div class="rts-ico">📱</div><div class="rts-name">Social Media</div><div class="rts-desc">Growth, engagement, reach</div></div>
+        <div class="rts" onclick="selRtype(this,'email_marketing')"><div class="rts-ico">✉️</div><div class="rts-name">Email Marketing</div><div class="rts-desc">Opens, clicks, list growth</div></div>
+        <div class="rts" onclick="selRtype(this,'consulting')"><div class="rts-ico">📝</div><div class="rts-name">Consulting</div><div class="rts-desc">Strategy, recommendations</div></div>
+        <div class="rts" onclick="selRtype(this,'crm_automation')"><div class="rts-ico">⚙️</div><div class="rts-name">Automation / CRM</div><div class="rts-desc">Workflows, time saved</div></div>
+        <div class="rts" onclick="selRtype(this,'custom')"><div class="rts-ico">✏️</div><div class="rts-name">Custom</div><div class="rts-desc">Anything else</div></div>
+      </div>
+    </div>
+
+    <div class="wsteps">
+      <button class="wst on" onclick="goW(1)"><span class="wsn">1</span>Basic Info</button>
+      <button class="wst" onclick="goW(2)"><span class="wsn">2</span>Results and Data</button>
+      <button class="wst" onclick="goW(3)"><span class="wsn">3</span>Report Style</button>
+      <button class="wst" onclick="goW(4)"><span class="wsn">4</span>Your Report</button>
+    </div>
+    <div class="prog"><div class="prog-f" id="progF" style="width:25%"></div></div>
+
+    <div class="wp on" id="wp1">
+      <div class="wcard">
+        <div class="wch"><div class="wcico">🏢</div><div class="wctitle">Agency and Client Details</div></div>
+        <p class="wcsub">This becomes your report header. Your branding on every report.</p>
+        <div class="fgrid">
+          <div class="fg"><label>Your Name or Agency Name</label><input id="agName" placeholder="e.g. Northflow Digital"/></div>
+          <div class="fg"><label>Your Role <span class="lh">optional</span></label><input id="accMgr" placeholder="e.g. AI Automation Consultant"/></div>
+          <div class="fg"><label>Client or Company Name</label><input id="clName" placeholder="e.g. FreshBrew Coffee UAE"/></div>
+          <div class="fg"><label>Report Period</label><input id="repPer" placeholder="e.g. May 2025 or Q2 2025"/></div>
+          <div class="fg full"><label>Project Goal <span class="lh">what were you hired to achieve?</span></label><input id="goal" placeholder="e.g. Increase online orders 25%, launch new website, rank top 3 for 10 keywords..."/></div>
+        </div>
+      </div>
+      <div class="btn-row"><button class="btn btn-y" onclick="goW(2)">Results and Data →</button></div>
+    </div>
+
+    <div class="wp" id="wp2">
+      <div class="wcard">
+        <div class="wch"><div class="wcico">📡</div><div class="wctitle" id="channelTitle">Active Channels This Period</div></div>
+        <p class="wcsub" id="channelSub">Select all platforms or tools you used this period.</p>
+        <div class="chips" id="chipsEl"></div>
+      </div>
+      <div class="wcard">
+        <div class="wch"><div class="wcico">📊</div><div class="wctitle">Key Results and Metrics</div></div>
+        <p class="wcsub">Add your main results with numbers wherever possible. The AI uses these exact values.</p>
+        <div class="mth"><label>Metric or Result</label><label>This Period</label><label>Previous</label><label>Target</label><label></label></div>
+        <div id="mCont"></div>
+        <button class="add-m" onclick="addMetricRow()">+ Add another result</button>
+      </div>
+      <div class="wcard">
+        <div class="wch"><div class="wcico">💬</div><div class="wctitle">Context for AI <span style="font-size:.75rem;font-weight:400;color:var(--gray2)">(optional but makes reports much better)</span></div></div>
+        <div class="fg" style="margin-bottom:0"><textarea id="ctx" placeholder="e.g. Paused ads for 3 days during Eid. Creative refresh in week 2 improved CTR. Client wants to expand to Saudi Arabia next month..."></textarea></div>
+      </div>
+      <div class="btn-row"><button class="btn btn-ol" onclick="goW(1)">← Back</button><button class="btn btn-y" onclick="goW(3)">Report Style →</button></div>
+    </div>
+
+    <div class="wp" id="wp3">
+      <div class="wcard">
+        <div class="wch"><div class="wcico">🎯</div><div class="wctitle">Writing Tone</div></div>
+        <p class="wcsub">How should the AI write this report? Pick the tone that fits this client relationship.</p>
+        <div class="tgrid">
+          <div class="tc on" onclick="selTone(this,'professional')"><div class="tchk">✓</div><div class="tn">Professional</div><div class="td2">Formal, data-driven. Best for corporate clients.</div></div>
+          <div class="tc" onclick="selTone(this,'friendly')"><div class="tchk">✓</div><div class="tn">Friendly</div><div class="td2">Warm and conversational. Great for SMEs.</div></div>
+          <div class="tc" onclick="selTone(this,'bold')"><div class="tchk">✓</div><div class="tn">Bold and Direct</div><div class="td2">Punchy, results-first. For clients who hate fluff.</div></div>
+          <div class="tc" onclick="selTone(this,'consultative')"><div class="tchk">✓</div><div class="tn">Consultative</div><div class="td2">Strategic advisor tone. Business impact focus.</div></div>
+          <div class="tc" onclick="selTone(this,'transparent')"><div class="tchk">✓</div><div class="tn">Transparent</div><div class="td2">Honest about wins and what needs work.</div></div>
+          <div class="tc" onclick="selTone(this,'executive')"><div class="tchk">✓</div><div class="tn">Executive Summary</div><div class="td2">Ultra-condensed for busy CEOs.</div></div>
+        </div>
+      </div>
+      <div class="wcard">
+        <div class="wch"><div class="wcico">📄</div><div class="wctitle">Report Sections</div></div>
+        <p class="wcsub">All sections selected by default. Deselect anything you do not need.</p>
+        <div class="stogs">
+          <label class="stog"><input type="checkbox" id="ss" checked><span class="stog-dot"></span>Executive Summary</label>
+          <label class="stog"><input type="checkbox" id="sm" checked><span class="stog-dot"></span>Key Results</label>
+          <label class="stog"><input type="checkbox" id="sh" checked><span class="stog-dot"></span>Wins and Highlights</label>
+          <label class="stog"><input type="checkbox" id="sa" checked><span class="stog-dot"></span>Analysis</label>
+          <label class="stog"><input type="checkbox" id="sn" checked><span class="stog-dot"></span>Next Steps</label>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-ol" onclick="goW(2)">← Back</button>
+        <button class="btn btn-blk" onclick="generateReport()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13,2 3,14 12,14 11,22 21,10 12,10"/></svg>
+          Generate Report
+        </button>
+      </div>
+    </div>
+
+    <div class="wp" id="wp4">
+      <div class="rshell">
+        <div class="rtbar">
+          <div class="rtb-l">
+            <div class="rtb-dots"><div class="rtb-dot" style="background:#FF5F56"></div><div class="rtb-dot" style="background:#FFBD2E"></div><div class="rtb-dot" style="background:#27C93F"></div></div>
+            <div><div class="rtb-lbl">Report for</div><div class="rtb-name" id="rtbName">Client</div></div>
+          </div>
+          <div class="rtb-btns">
+            <button class="rtb-btn" onclick="copyReport()">📋 Copy</button>
+            <button class="rtb-btn" onclick="window.print()">🖨 PDF</button>
+            <button class="rtb-btn" onclick="goW(1)">← Edit</button>
+            <button class="rtb-btn y" onclick="generateReport()">↻ Regenerate</button>
+          </div>
+        </div>
+        <div class="rcanvas" id="rCanvas"></div>
+      </div>
+      <div class="btn-row" style="margin-top:1rem">
+        <button class="btn btn-ol" style="font-size:.82rem;padding:.52rem 1.1rem" onclick="goW(3)">← Change style</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="cta">
+  <div class="cta-gl"></div><div class="cta-gr"></div>
+  <div class="cta-in">
+    <span class="cta-lbl">Get started free</span>
+    <h2 class="cta-h2">Your next client report<br>takes <span>60 seconds.</span></h2>
+    <p class="cta-sub">Stop wasting hours building slides. Generate a professional, AI-written report right now. Free and no sign-up needed.</p>
+    <button class="cta-btn" onclick="document.getElementById('app').scrollIntoView({behavior:'smooth'})">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13,2 3,14 12,14 11,22 21,10 12,10"/></svg>
+      Generate Your Report Now
+    </button>
+    <p class="cta-note">Free, no credit card required. Built by Rashid Hanif, AI Automation Consultant, Dubai</p>
+  </div>
+</section>
+
+<footer>
+  <div class="ft-logo">ReportFlow AI</div>
+  <div class="ft-copy">Built by Rashid Hanif, AI Automation Consultant, Dubai UAE, rashidhanif.github.io</div>
+  <div class="ft-links"><a href="https://cal.com/rashidhanif/718" target="_blank">Book a Call</a><a href="https://linkedin.com/in/rashidhanif" target="_blank">LinkedIn</a></div>
+</footer>
+
+<div class="load-ov" id="loadOv">
+  <div class="load-ring"></div>
+  <div class="load-steps">
+    <div class="ls on" id="l0"><span class="ls-dot"></span>Reading your project data</div>
+    <div class="ls" id="l1"><span class="ls-dot"></span>Analysing results and trends</div>
+    <div class="ls" id="l2"><span class="ls-dot"></span>Writing executive summary</div>
+    <div class="ls" id="l3"><span class="ls-dot"></span>Generating recommendations</div>
+    <div class="ls" id="l4"><span class="ls-dot"></span>Finalising your report</div>
+  </div>
+</div>
+
+<script>
+// ================================================================
+// ALL STATE AND DATA FIRST
+// ================================================================
+var RTYPE = 'ad_campaign';
+var TONE  = 'professional';
+var MCNT  = 0;
+var STEP  = 1;
+
+var RTYPE_DATA = {
+  ad_campaign:    { title:'Active Ad Channels', sub:'Select all ad platforms used this period.', chips:['Meta Ads','Google Ads','TikTok Ads','Snapchat Ads','LinkedIn Ads','YouTube Ads','Pinterest Ads'] },
+  web_project:    { title:'Technologies Used', sub:'Select all tools or platforms used.', chips:['WordPress','Webflow','Bubble.io','Shopify','React / Next.js','Figma','Framer','Custom Dev'] },
+  seo:            { title:'SEO Activities', sub:'Select all SEO work done this period.', chips:['On-Page SEO','Technical SEO','Link Building','Content Writing','Keyword Research','Schema Markup','Local SEO'] },
+  social_media:   { title:'Social Platforms Managed', sub:'Select all channels managed.', chips:['Instagram','Facebook','LinkedIn','TikTok','Twitter/X','YouTube','Pinterest','Snapchat'] },
+  email_marketing:{ title:'Email Platforms Used', sub:'Select your email marketing tools.', chips:['HubSpot','Mailchimp','Klaviyo','ActiveCampaign','Brevo','ConvertKit'] },
+  consulting:     { title:'Areas Covered', sub:'Select the areas this engagement covered.', chips:['Strategy','Operations','Marketing','Sales','Finance','Technology','HR','Product'] },
+  crm_automation: { title:'Tools and Platforms', sub:'Select all tools used in this project.', chips:['Make.com','HubSpot','Zapier','n8n','Bubble.io','Airtable','Notion','GoHighLevel'] },
+  custom:         { title:'Tools and Channels', sub:'Select any relevant tools or platforms.', chips:['Email','Slack','Notion','Google Workspace','Microsoft 365','Zoom','Asana','Monday.com'] }
+};
+
+var RTYPE_LABELS = {
+  ad_campaign:'Ad Campaign', web_project:'Web Design and Development', seo:'SEO and Content',
+  social_media:'Social Media Management', email_marketing:'Email Marketing',
+  consulting:'Consulting Engagement', crm_automation:'Automation and CRM', custom:'Custom Project'
+};
+
+var SAMPLES = {
+  ad_campaign: { ag:'Northflow Digital', am:'Rashid Hanif, AI Automation Consultant', cl:'FreshBrew Coffee UAE', per:'May 2025', goal:'Increase online orders by 25% and grow Instagram following to 50K', ctx:'We paused Meta ads for 3 days during Eid. Creative refresh in week 2 improved CTR significantly. Client wants to expand to Saudi Arabia next month.', metrics:[['ROAS','4.2x','3.1x','4.0x'],['Total Conversions','847','621','750'],['CTR','3.8%','2.9%','3.5%'],['Cost Per Lead','AED 28','AED 41','AED 35']] },
+  web_project: { ag:'Northflow Digital', am:'Rashid Hanif, AI Automation Consultant', cl:'Bloom Real Estate', per:'May 2025', goal:'Launch new website with 12 pages by end of month', ctx:'Launched homepage on May 14. Client approved scope change adding 3 extra pages in week 2. 3-day delay due to late content from client. Final result received very positive feedback.', metrics:[['Pages Delivered','12','0','12'],['Load Speed','1.8s','4.2s','2s'],['Mobile Score','96','71','90'],['Bugs Fixed','24','N/A','N/A']] },
+  seo: { ag:'Northflow Digital', am:'Rashid Hanif, AI Automation Consultant', cl:'TechStart UAE', per:'May 2025', goal:'Rank top 3 for 10 target keywords and grow organic traffic by 30%', ctx:'Published 6 blog posts targeting priority keywords. Fixed 3 critical technical errors found in Google Search Console. Two high-authority backlinks secured from industry blogs.', metrics:[['Organic Traffic','8,420','6,100','8,000'],['Keywords Top 10','34','21','30'],['Domain Rating','42','38','45'],['Backlinks Built','18','0','15']] }
+};
+
+// ================================================================
+// HELPER FUNCTIONS
+// ================================================================
+function G(id) { return document.getElementById(id); }
+
+function showFT(i, btn) {
+  document.querySelectorAll('.fpanel').forEach(function(p){ p.classList.remove('on'); });
+  document.querySelectorAll('.ftab').forEach(function(b){ b.classList.remove('on'); });
+  var fp = G('fp' + i);
+  if (fp) fp.classList.add('on');
+  btn.classList.add('on');
+}
+
+function selRtype(el, type) {
+  document.querySelectorAll('.rts').forEach(function(r){ r.classList.remove('on'); });
+  el.classList.add('on');
+  RTYPE = type;
+  rebuildChips();
+}
+
+function rebuildChips() {
+  var data = RTYPE_DATA[RTYPE];
+  if (!data) return;
+  var tEl = G('channelTitle');
+  var sEl = G('channelSub');
+  var wrap = G('chipsEl');
+  if (tEl) tEl.textContent = data.title;
+  if (sEl) sEl.textContent = data.sub;
+  if (!wrap) return;
+  wrap.innerHTML = '';
+  data.chips.forEach(function(c) {
+    var el = document.createElement('div');
+    el.className = 'chip';
+    el.textContent = c;
+    el.onclick = function(){ el.classList.toggle('on'); };
+    wrap.appendChild(el);
+  });
+}
+
+function selTone(el, t) {
+  document.querySelectorAll('.tc').forEach(function(c){ c.classList.remove('on'); });
+  el.classList.add('on');
+  TONE = t;
+}
+
+function goW(n) {
+  STEP = n;
+  document.querySelectorAll('.wp').forEach(function(p){ p.classList.remove('on'); });
+  var panel = G('wp' + n);
+  if (panel) panel.classList.add('on');
+  document.querySelectorAll('.wst').forEach(function(b, i) {
+    b.classList.remove('on','done');
+    if (i + 1 < n) b.classList.add('done');
+    if (i + 1 === n) b.classList.add('on');
+  });
+  var pf = G('progF');
+  if (pf) pf.style.width = (n / 4 * 100) + '%';
+  var app = G('app');
+  if (app) app.scrollIntoView({ behavior:'smooth', block:'start' });
+}
+
+function addMetricRow(n, c, p, t) {
+  MCNT++;
+  var id = MCNT;
+  n = n || ''; c = c || ''; p = p || ''; t = t || '';
+  var row = document.createElement('div');
+  row.className = 'mrow';
+  row.id = 'mr' + id;
+  row.innerHTML =
+    '<input type="text" id="mn' + id + '" placeholder="e.g. ROAS, Pages, Traffic..." value="' + n + '"/>' +
+    '<input type="text" id="mc' + id + '" placeholder="Current" value="' + c + '"/>' +
+    '<input type="text" id="mp' + id + '" placeholder="Previous" value="' + p + '"/>' +
+    '<input type="text" id="mt' + id + '" placeholder="Target" value="' + t + '"/>' +
+    '<button class="del-m" onclick="G(\'mr' + id + '\').remove()">x</button>';
+  var cont = G('mCont');
+  if (cont) cont.appendChild(row);
+}
+
+function fillSample() {
+  var s = SAMPLES[RTYPE] || SAMPLES['ad_campaign'];
+  var ag = G('agName'); if (ag) ag.value = s.ag;
+  var am = G('accMgr'); if (am) am.value = s.am;
+  var cl = G('clName'); if (cl) cl.value = s.cl;
+  var rp = G('repPer'); if (rp) rp.value = s.per;
+  var gl = G('goal');   if (gl) gl.value = s.goal;
+  var cx = G('ctx');    if (cx) cx.value = s.ctx;
+  var mc = G('mCont');  if (mc) mc.innerHTML = '';
+  MCNT = 0;
+  s.metrics.forEach(function(m){ addMetricRow(m[0], m[1], m[2], m[3]); });
+  setTimeout(function(){
+    var chips = document.querySelectorAll('#chipsEl .chip');
+    if (chips.length > 0) { chips[0].classList.add('on'); if (chips[1]) chips[1].classList.add('on'); }
+  }, 50);
+}
+
+function collectData() {
+  var metrics = [];
+  document.querySelectorAll('[id^="mr"]').forEach(function(row) {
+    var id = row.id.replace('mr','');
+    var n = (G('mn'+id)||{value:''}).value.trim();
+    var c = (G('mc'+id)||{value:''}).value.trim();
+    var p = (G('mp'+id)||{value:''}).value.trim();
+    var t = (G('mt'+id)||{value:''}).value.trim();
+    if (n && c) metrics.push({ name:n, curr:c, prev:p, target:t });
+  });
+  var channels = [];
+  document.querySelectorAll('#chipsEl .chip.on').forEach(function(c){ channels.push(c.textContent.trim()); });
+  return {
+    agName: (G('agName')||{value:'Your Agency'}).value || 'Your Agency',
+    accMgr: (G('accMgr')||{value:''}).value,
+    clName: (G('clName')||{value:'Your Client'}).value || 'Your Client',
+    repPer: (G('repPer')||{value:'This Period'}).value || 'This Period',
+    goal:   (G('goal')||{value:''}).value,
+    ctx:    (G('ctx')||{value:''}).value,
+    channels: channels,
+    metrics:  metrics,
+    tone:  TONE,
+    rtype: RTYPE,
+    rtypeLabel: RTYPE_LABELS[RTYPE] || 'Project Report',
+    secs: {
+      s: G('ss').checked, m: G('sm').checked,
+      h: G('sh').checked, a: G('sa').checked, n: G('sn').checked
+    }
+  };
+}
+
+async function generateReport() {
+  var d = collectData();
+  var ov = G('loadOv');
+  if (ov) ov.classList.add('show');
+  for (var i = 0; i < 5; i++) {
+    var el = G('l' + i);
+    if (el) { el.classList.remove('on','done'); if (i === 0) el.classList.add('on'); }
+  }
+  var si = 0;
+  var iv = setInterval(function() {
+    var cur = G('l' + si); if (cur) { cur.classList.remove('on'); cur.classList.add('done'); }
+    si++;
+    var nxt = G('l' + si); if (nxt) nxt.classList.add('on');
+  }, 1800);
+  var ai = null;
+  try {
+    var resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        messages: [{ role:'user', content: buildPrompt(d) }]
+      })
+    });
+    var data = await resp.json();
+    var txt = (data.content || []).map(function(b){ return b.text || ''; }).join('');
+    try { ai = JSON.parse(txt.replace(/```json|```/g,'').trim()); } catch(e) {}
+  } catch(err) {}
+  clearInterval(iv);
+  if (ov) ov.classList.remove('show');
+  var rn = G('rtbName'); if (rn) rn.textContent = d.clName;
+  var rc = G('rCanvas'); if (rc) rc.innerHTML = buildReportHTML(ai, d);
+  goW(4);
+}
+
+function buildPrompt(d) {
+  var tg = {
+    professional:'formal and data-driven',
+    friendly:'warm and conversational',
+    bold:'punchy and results-first',
+    consultative:'strategic advisor focusing on business impact',
+    transparent:'honest including what needs improvement',
+    executive:'ultra-concise numbers and decisions only'
+  };
+  var ms = d.metrics.length
+    ? d.metrics.map(function(m){ return m.name + ': ' + m.curr + (m.prev ? ' (prev: '+m.prev+')':'') + (m.target ? ' (target: '+m.target+')':''); }).join('\n')
+    : 'No specific metrics provided, write based on context.';
+  return 'You are an expert client report writer. Write a ' + d.tone + ' tone (' + (tg[d.tone]||'professional') + ') report for this ' + d.rtypeLabel + '.\n\nAgency: ' + d.agName + '\nClient: ' + d.clName + '\nPeriod: ' + d.repPer + '\nGoal: ' + (d.goal||'not specified') + '\nChannels: ' + (d.channels.join(', ')||'not specified') + '\nResults:\n' + ms + '\nContext: ' + (d.ctx||'none') + '\n\nReturn ONLY valid JSON, no markdown:\n{"summary":"3-4 sentence executive summary referencing specific results. Start with the strongest result.","analysis":"2 paragraphs of analysis referencing actual numbers. Do NOT use dash characters.","highlights":[{"type":"win","text":"specific win with a number"},{"type":"win","text":"second win"},{"type":"watch","text":"something to monitor"},{"type":"action","text":"specific next step"},{"type":"action","text":"second next step"}],"nextSteps":"2-3 sentences of concrete next steps."}';
+}
+
+function trend(c, p) {
+  if (!p || !c) return 'nt';
+  var cv = parseFloat(String(c).replace(/[^0-9.-]/g,''));
+  var pv = parseFloat(String(p).replace(/[^0-9.-]/g,''));
+  if (isNaN(cv) || isNaN(pv)) return 'nt';
+  return cv >= pv ? 'up' : 'dn';
+}
+function pct(c, p) {
+  var cv = parseFloat(String(c).replace(/[^0-9.-]/g,''));
+  var pv = parseFloat(String(p).replace(/[^0-9.-]/g,''));
+  if (isNaN(cv) || isNaN(pv) || pv === 0) return null;
+  return ((cv - pv) / pv * 100).toFixed(1);
+}
+
+function buildReportHTML(ai, d) {
+  var ch = d.channels.length ? d.channels.join(' · ') : d.rtypeLabel;
+  var mHTML = '';
+  if (d.secs.m && d.metrics.length) {
+    var cards = d.metrics.map(function(m) {
+      var t = trend(m.curr, m.prev);
+      var pc = pct(m.curr, m.prev);
+      var arr = {up:'↑',dn:'↓',nt:'→'};
+      var cs = pc !== null ? (arr[t] + ' ' + Math.abs(pc) + '% vs last') : (m.prev ? 'vs ' + m.prev : '');
+      return '<div class="r-m ' + t + '"><div class="r-ml">' + m.name + '</div><div class="r-mv">' + m.curr + '</div>' + (cs ? '<div class="r-mc ' + t + '">' + cs + '</div>' : '') + (m.target ? '<div class="r-mt">Target: ' + m.target + '</div>' : '') + '</div>';
+    }).join('');
+    mHTML = '<div class="r-sec"><div class="r-slbl">Key Results</div><div class="r-mgrid">' + cards + '</div></div>';
+  }
+  var sumTxt = (ai && ai.summary) ? ai.summary :
+    'This report covers the ' + d.repPer + ' ' + d.rtypeLabel + ' for ' + d.clName + '. ' +
+    (d.metrics[0] ? d.metrics[0].name + ' reached ' + d.metrics[0].curr + (d.metrics[0].prev ? ' compared to ' + d.metrics[0].prev + ' previously' : '') + '. ' : '') +
+    (d.goal ? 'The work was aligned to the goal of ' + d.goal + '. ' : '') +
+    'The period delivered clear results and actionable insights for what comes next.';
+  var sumH = d.secs.s ? '<div class="r-sec"><div class="r-slbl">Executive Summary</div><div class="r-summary">' + sumTxt + '</div></div>' : '';
+  var defHL = [
+    { type:'win',    text: d.metrics[0] ? d.metrics[0].name + ' reached ' + d.metrics[0].curr + (d.metrics[0].target ? ', target was ' + d.metrics[0].target : '') + (d.metrics[0].prev ? ', up from ' + d.metrics[0].prev : '') : 'All agreed deliverables were completed on time and within scope' },
+    { type:'win',    text: d.channels[0] ? d.channels[0] + ' was a key part of delivery this period' : 'Consistent delivery maintained across all channels throughout the period' },
+    { type:'watch',  text: d.metrics[1] ? d.metrics[1].name + ' (' + d.metrics[1].curr + ') should be reviewed for optimisation in the next period' : 'Budget allocation should be reviewed before the next period begins' },
+    { type:'action', text: d.goal ? 'Prioritise activities that accelerate progress toward: ' + d.goal : 'Review top-performing activities and scale those in the next period' },
+    { type:'action', text: 'Schedule a strategy call at the start of next period to align on priorities and scope' }
+  ];
+  var hls = (ai && ai.highlights) ? ai.highlights : defHL;
+  var hiIco = { win:'✅', watch:'👀', action:'🔵' };
+  var hlH = d.secs.h ? '<div class="r-sec"><div class="r-slbl">Wins and Highlights</div><div class="r-hls">' + hls.map(function(h){ return '<div class="r-hl ' + h.type + '"><span class="r-hl-ico">' + (hiIco[h.type]||'•') + '</span><span>' + h.text + '</span></div>'; }).join('') + '</div></div>' : '';
+  var upC = d.metrics.filter(function(m){ return trend(m.curr, m.prev) === 'up'; }).length;
+  var anaTxt = (ai && ai.analysis) ? ai.analysis :
+    'The ' + d.repPer + ' period for ' + d.clName + ' shows ' + (upC > d.metrics.length / 2 ? 'positive momentum with the majority of tracked metrics trending upward' : 'a mixed picture that provides clear signals for strategy in the period ahead') + '. ' +
+    (d.metrics[0] ? 'Looking at ' + d.metrics[0].name + ': the result of ' + d.metrics[0].curr + (d.metrics[0].prev ? ' compared to ' + d.metrics[0].prev + ' previously represents a ' + (trend(d.metrics[0].curr, d.metrics[0].prev) === 'up' ? 'meaningful improvement worth building on.' : 'shift worth examining to identify contributing factors.') : '.') : '') +
+    (d.ctx ? '\n\n' + d.ctx : '');
+  var anaH = d.secs.a ? '<div class="r-sec"><div class="r-slbl">Analysis</div><div class="r-body">' + anaTxt + '</div></div>' : '';
+  var nxtTxt = (ai && ai.nextSteps) ? ai.nextSteps :
+    'Based on this period, the recommended focus is to scale what delivered the strongest outcomes while addressing areas that need attention. ' +
+    (d.goal ? 'All work should remain anchored to the agreed goal: ' + d.goal + '. ' : '') +
+    'A brief alignment call at the start of next period is recommended to confirm scope, budget, and priorities.';
+  var nxtH = d.secs.n ? '<div class="r-sec"><div class="r-slbl">Next Steps</div><div class="r-body">' + nxtTxt + '</div></div>' : '';
+  return '<div class="r-head"><div><div class="r-ag">' + d.agName + '</div><div class="r-per">' + d.rtypeLabel + ' Report &nbsp;·&nbsp; ' + d.repPer + ' &nbsp;·&nbsp; ' + ch + '</div>' + (d.accMgr ? '<div class="r-per" style="margin-top:.15rem">Prepared by ' + d.accMgr + '</div>' : '') + '</div><div class="r-cpill"><div class="r-cfor">Prepared for</div><div class="r-cname">' + d.clName + '</div></div></div>' +
+    sumH + (d.secs.m ? mHTML : '') + hlH + anaH + nxtH +
+    '<div class="r-foot"><div class="r-foot-brand">Generated by <strong>ReportFlow AI</strong> &nbsp;·&nbsp; Built by <strong>Rashid Hanif</strong></div><div class="r-foot-url">rashidhanif.github.io &nbsp;·&nbsp; AI Automation Consultant, Dubai</div></div>';
+}
+
+function copyReport() {
+  var el = G('rCanvas');
+  if (!el) return;
+  navigator.clipboard.writeText(el.innerText).then(function() {
+    var b = event.currentTarget;
+    var orig = b.textContent;
+    b.textContent = 'Copied!';
+    setTimeout(function(){ b.textContent = orig; }, 2000);
+  });
+}
+
+// ================================================================
+// DOM READY — animations only, no function defs here
+// ================================================================
+document.addEventListener('DOMContentLoaded', function() {
+
+  // Word cycle
+  var words = ['60 seconds.','one click.','your agency.','any project.'];
+  var wi = 0;
+  var ce = G('cycleEl');
+  if (ce) {
+    ce.style.transition = 'opacity .25s, transform .25s';
+    setInterval(function() {
+      wi = (wi + 1) % words.length;
+      ce.style.opacity = '0'; ce.style.transform = 'translateY(8px)';
+      setTimeout(function(){ ce.textContent = words[wi]; ce.style.opacity = '1'; ce.style.transform = 'translateY(0)'; }, 280);
+    }, 2600);
+  }
+
+  // Nav scroll
+  window.addEventListener('scroll', function() {
+    var nav = G('mainNav');
+    if (nav) nav.classList.toggle('scrolled', window.scrollY > 30);
+  });
+
+  // Marquee
+  var mq = G('mqTrack');
+  if (mq) {
+    var items = ['56 hrs/week wasted on manual reports','60 seconds with ReportFlow AI','Works for ads, web, SEO, consulting and more','Branded white-label output every time','6 writing tones for every client','137 hrs saved per month per agency','Print to PDF in one click','Built by Rashid Hanif, Dubai'];
+    items.concat(items).forEach(function(item, i) {
+      if (i > 0) { var sep = document.createElement('div'); sep.className = 'mq-sep'; mq.appendChild(sep); }
+      var el = document.createElement('div'); el.className = 'mq-item';
+      el.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20,6 9,17 4,12"/></svg> ' + item;
+      mq.appendChild(el);
+    });
+  }
+
+  // Stats animate in on scroll
+  var sg = G('statsGrid');
+  if (sg) {
+    var sObs = new IntersectionObserver(function(entries) {
+      entries.forEach(function(e) {
+        if (e.isIntersecting) {
+          document.querySelectorAll('.stat-box').forEach(function(b, i) { setTimeout(function(){ b.classList.add('vis'); }, i * 130); });
+          sObs.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.15 });
+    sObs.observe(sg);
+  }
+
+  // How steps animate in on scroll
+  var hg = G('howGrid');
+  if (hg) {
+    var hObs = new IntersectionObserver(function(entries) {
+      entries.forEach(function(e) {
+        if (e.isIntersecting) {
+          document.querySelectorAll('.how-step').forEach(function(s, i) { setTimeout(function(){ s.classList.add('vis'); }, i * 160); });
+          hObs.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.1 });
+    hObs.observe(hg);
+  }
+
+  // Init
+  rebuildChips();
+  for (var i = 0; i < 4; i++) addMetricRow();
+});
+</script>
+</body>
+</html>
+ENDOFFILE
+echo "Done: $(wc -l < /mnt/user-data/outputs/report-generator.html) lines"
